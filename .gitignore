@@ -1,0 +1,5 @@
+# macOS helper files (also on external drives)
+._*
+.DS_Store
+# local Mac builds of the games
+*-mac

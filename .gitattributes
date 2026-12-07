@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# the games: never touch the binaries
+*/bin/* binary
+*.png binary
+# shell scripts must keep LF line endings (they run on the router)
+*.sh text eol=lf

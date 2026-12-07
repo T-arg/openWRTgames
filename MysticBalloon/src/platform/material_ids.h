@@ -1,0 +1,8 @@
+// MYSTIC BALLOON - material numbers (see materials.h)
+#ifndef MATERIAL_IDS_H
+#define MATERIAL_IDS_H
+enum {
+  M_NONE, M_TITLE, M_BACKDROP, M_WALL, M_KID, M_BALLOON, M_WALKER, M_FAN, M_SPIKES, M_KEY, M_COIN, M_DOOR, M_BADGE, M_FACES, M_HUD, M_MENU, M_LETTERS, M_TARG,
+  M_COUNT
+};
+#endif

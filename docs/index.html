@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openWRTgames – Arduboy games on your OpenWrt router</title>
+<meta name="description" content="Ten Arduboy games by TEAM a.r.g., playable in colour ASCII on your OpenWrt router over SSH. Install with one line.">
+<meta property="og:title" content="openWRTgames – Arduboy games on your OpenWrt router">
+<meta property="og:description" content="Ten Arduboy games by TEAM a.r.g., playable in colour ASCII on your OpenWrt router over SSH.">
+<meta property="og:image" content="screenshots/escaper-droid-title.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1021'/%3E%3Ctext x='3' y='12' font-family='monospace' font-size='11' fill='%23ffc857'%3E%3E_%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0e1c; --bg2: #12162b; --card: #171c36; --line: #262d52;
+    --text: #e9ecf7; --dim: #9aa3c7; --amber: #ffc857; --cyan: #4de1ff; --pink: #ff5fa2; --green: #7cf29c;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  h1, h2, h3 { font-family: var(--mono); line-height: 1.2; }
+  h2 { font-size: 1.7rem; margin: 0 0 .4em; }
+  h2::before { content: "> "; color: var(--amber); }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+
+  /* hero */
+  header { position: relative; overflow: hidden; padding: 70px 0 60px;
+    background: radial-gradient(1000px 420px at 15% -10%, #2b1f5c 0%, transparent 60%),
+                radial-gradient(900px 420px at 95% 10%, #0f3d52 0%, transparent 60%), var(--bg); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .tag { display: inline-block; font: 600 .8rem var(--mono); letter-spacing: .08em; color: var(--bg); background: var(--amber);
+    padding: 3px 9px; border-radius: 4px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); margin: .35em 0 .2em; letter-spacing: -.02em; }
+  h1 .o { color: var(--cyan); } h1 .g { color: var(--pink); }
+  .lead { font-size: 1.2rem; color: var(--dim); max-width: 34em; }
+  .lead b { color: var(--text); }
+  .screen { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000;
+    box-shadow: 0 25px 60px rgba(0,0,0,.55), 0 0 0 6px #0f1326; }
+  .screen .bar { height: 26px; background: #1c2040; display: flex; gap: 7px; align-items: center; padding: 0 11px; }
+  .screen .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .screen .bar i:nth-child(2) { background: #febc2e; } .screen .bar i:nth-child(3) { background: #28c840; }
+  .screen .bar span { margin-left: 8px; font: .75rem var(--mono); color: var(--dim); }
+  .screen img { display: block; width: 100%; }
+
+  /* install box */
+  .install { margin: 26px 0 18px; background: #070913; border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 14px 18px;
+    display: flex; gap: 12px; align-items: center; }
+  .install code { flex: 1; min-width: 0; font: .92rem var(--mono); color: var(--green); white-space: nowrap; overflow-x: auto; }
+  .install code::before { content: "root@OpenWrt:~# "; color: var(--dim); }
+  button.copy { font: 600 .85rem var(--mono); border: 0; border-radius: 7px; padding: 9px 14px; cursor: pointer;
+    background: var(--amber); color: #1b1300; }
+  button.copy:hover { filter: brightness(1.1); }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; text-decoration: none; border-radius: 10px;
+    padding: 11px 18px; transition: transform .12s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.paypal { background: #0070ba; color: #fff; }
+  .btn.coffee { background: #ffdd00; color: #111; }
+  .btn.gh { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn svg { width: 20px; height: 20px; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .step .n { font: 700 1.6rem var(--mono); color: var(--amber); }
+  .step h3 { margin: .2em 0 .4em; }
+  .step code, td code, p code { font-family: var(--mono); background: #0a0d1c; padding: 2px 7px; border-radius: 5px; color: var(--green); }
+  .note { color: var(--dim); font-size: .95rem; }
+
+  /* keys + views */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 22px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--dim); width: 38%; }
+  kbd { font: .95rem var(--mono); color: var(--cyan); }
+  .views { display: grid; gap: 12px; }
+  .view { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .view b { font-family: var(--mono); color: var(--amber); }
+
+  /* games */
+  .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 26px; }
+  .game { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    border-top: 4px solid var(--c); display: flex; flex-direction: column; }
+  .shots { position: relative; background: #000; aspect-ratio: 910 / 476; }
+  .shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+  .shots .alt { opacity: 0; }
+  .game:hover .shots .alt, .game.flip .shots .alt { opacity: 1; }
+  .shots { cursor: pointer; }
+  .info { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .info h3 { margin: 0 0 .35em; color: var(--c); font-size: 1.2rem; }
+  .info p { margin: 0 0 .7em; color: var(--dim); }
+  .info .keys { font: .85rem var(--mono); color: var(--text); opacity: .8; }
+  .row { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .cmd { font: 700 .9rem var(--mono); color: #0b0e1c; background: var(--c); padding: 4px 10px; border-radius: 6px; }
+  .link { font-size: .9rem; text-decoration: none; color: var(--text); border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; }
+  .link:hover { border-color: var(--c); color: var(--c); }
+  .hint { color: var(--dim); font-size: .95rem; margin-top: 6px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  pre { background: #070913; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto;
+    font: .88rem var(--mono); color: var(--green); }
+
+  .support { text-align: center; background: linear-gradient(180deg, transparent, #1a1238); }
+  .support .btns { justify-content: center; margin-top: 18px; }
+  footer { padding: 30px 0 50px; color: var(--dim); font-size: .9rem; text-align: center; }
+
+  @media (max-width: 860px) {
+    .hero, .two, .games, .steps { grid-template-columns: minmax(0, 1fr); }
+    header { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="tag">TEAM a.r.g. · OPENWRT EDITION</span>
+      <h1><span class="o">open</span>WRT<span class="g">games</span></h1>
+      <p class="lead">Ten Arduboy games, <b>playable on your OpenWrt router</b> – in the terminal, over SSH, in full-colour ASCII art. One line installs them all.</p>
+      <div class="install">
+        <code id="cmd">wget -qO- https://raw.githubusercontent.com/T-arg/openWRTgames/main/install.sh | sh</code>
+        <button class="copy" data-copy="cmd">copy</button>
+      </div>
+      <div class="btns">
+        <a class="btn paypal" href="https://paypal.me/TEAMargJO3RI"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.1 21.5H3.6c-.3 0-.5-.3-.5-.6L6 3.1c.1-.4.4-.6.8-.6h6.6c3.2 0 5.3 1.7 4.8 5-.6 3.7-3.1 5.5-6.6 5.5H9.3c-.4 0-.7.3-.8.6l-1.4 7.9zm12.7-13c-.7 4.2-3.6 6.4-7.7 6.4h-1.4l-1.2 7.1h3c.4 0 .6-.3.7-.6l.6-3.5c.1-.3.4-.6.7-.6h.8c3.2 0 5.5-1.4 6.1-5 .3-1.6 0-2.9-.9-3.7l-.7-.1z"/></svg>PayPal</a>
+        <a class="btn coffee" href="https://buymeacoffee.com/TEAMarg"><span style="font-size:1.2rem">☕</span>Buy me a coffee</a>
+        <a class="btn gh" href="https://github.com/T-arg/openWRTgames">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="screen">
+      <div class="bar"><i></i><i></i><i></i><span>ssh root@192.168.1.1 — escaper-droid</span></div>
+      <img src="screenshots/escaper-droid-title.png" alt="Escaper Droid running in a terminal, colour ASCII view">
+    </div>
+  </div>
+</header>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What is this?</h2>
+    <p>The <a href="https://arduboy.com">Arduboy</a> is a credit-card-sized game handheld with a tiny 128 × 64 black-and-white screen.
+    TEAM a.r.g. made <a href="https://t-arg.github.io/">a lot of games</a> for it. These are those same games – the real game code, not remakes – with a
+    new screen and keyboard layer, so they run in a terminal window. Every game is one file of about 50 KB that runs straight on
+    the router: no emulator, no libraries, no packages.</p>
+    <p class="note">There is no sound (a router has no speaker), and the intros say OPENWRT instead of ARDUBOY. Everything else is the original game.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install in three steps</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Log in to your router</h3>
+        <p>Open a terminal (Terminal on a Mac, Windows Terminal on Windows) and type <code>ssh root@192.168.1.1</code> – use your router's address.</p></div>
+      <div class="step"><div class="n">2</div><h3>Paste the line</h3>
+        <p>Copy the install line from the top of this page, paste it and press Enter. It finds the right version for your router and installs all ten games.</p></div>
+      <div class="step"><div class="n">3</div><h3>Type <code>games</code></h3>
+        <p>Pick a game from the list, or start one directly by its name, like <code>sirene</code>. Press Enter on the key screen and play!</p></div>
+    </div>
+    <p class="hint">Make the terminal window big enough: at least <b>128 × 32 characters</b>. On a Mac, make Terminal full screen or use a smaller font (⌘ −). The game tells you when the window is too small.</p>
+
+    <details><summary>Install only some games, or remove them</summary>
+<pre>wget -qO- https://raw.githubusercontent.com/T-arg/openWRTgames/main/install.sh | sh -s sirene yumyum
+
+wget -qO- https://raw.githubusercontent.com/T-arg/openWRTgames/main/install.sh | sh -s remove</pre>
+      <p class="note">The games go into <code>/usr/bin</code>. Saved games stay in <code>/root</code>. After a firmware upgrade, just run the install line again.</p>
+    </details>
+    <details><summary>Which routers does it work on?</summary>
+      <p>Type <code>uname -m</code> on the router. <b>armv7l</b> (ipq40xx, ipq806x, mvebu and many other 32-bit ARM routers) and <b>x86_64</b>
+      (OpenWrt on a PC, mini PC or virtual machine) work. The OpenWrt version doesn't matter. Another processor?
+      <a href="https://github.com/T-arg/openWRTgames/issues">Open an issue</a> and tell us which router you have.</p>
+    </details>
+    <details><summary>No internet on the router?</summary>
+      <p>Download this repository on your computer and copy a game across yourself:</p>
+<pre>scp -O Sirene/bin/sirene-armv7 root@192.168.1.1:/usr/bin/sirene
+ssh -t root@192.168.1.1 'chmod +x /usr/bin/sirene &amp;&amp; sirene'</pre>
+    </details>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <h2>Keys and views</h2>
+    <div class="two">
+      <table>
+        <tr><td>↑ ↓ ← →</td><td><kbd>arrow keys</kbd></td></tr>
+<tr><td>A button</td><td><kbd>a  x  s  e</kbd></td></tr>
+<tr><td>B button</td><td><kbd>b  c  d  r</kbd></td></tr>
+<tr><td>view</td><td><kbd>v  —  ASCII / B-W / COLOR</kbd></td></tr>
+<tr><td>quit</td><td><kbd>q  or  Esc</kbd></td></tr>
+      </table>
+      <div class="views">
+        <div class="view"><b>ASCII</b> – colour ASCII art. Edges become <code>/ \ | - _</code>, solid parts get their own characters, and every hero, enemy and object has its own colour.</div>
+        <div class="view"><b>B-W</b> – the exact black-and-white Arduboy screen, two pixels per character.</div>
+        <div class="view"><b>COLOR</b> – the same pixel blocks as B-W, in the colours of the ASCII view.</div>
+      </div>
+    </div>
+    <p class="hint">Press <kbd>v</kbd> to switch views – the game remembers your choice. ASCII and COLOR need a terminal with 24-bit colour (macOS Terminal, iTerm2, Windows Terminal, Ghostty, kitty and almost every Linux terminal).</p>
+  </div>
+</section>
+
+<section id="games">
+  <div class="wrap">
+    <h2>The games</h2>
+    <p class="note">All screenshots are the ASCII view, straight from a terminal. Hover over (or tap) a screenshot to see the title screen.</p>
+    <div class="games">
+    <article class="game" style="--c:#4de1ff">
+      <div class="shots">
+        <img src="screenshots/escaper-droid-play.png" alt="Escaper Droid – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/escaper-droid-title.png" alt="Escaper Droid – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Escaper Droid</h3>
+        <p>An isometric puzzle game: guide the little droid out of every room. Push boxes, dodge spikes and enemies, find the exit.</p>
+        <p class="keys">Arrows walk · B acts / selects · A pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">escaper-droid</code>
+          <a class="link" href="https://t-arg.github.io/ID-20-Escaper-Droid/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/EscaperDroid">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#7cf29c">
+      <div class="shots">
+        <img src="screenshots/chickencross-play.png" alt="Why Did the Chicken Cross the Road – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/chickencross-title.png" alt="Why Did the Chicken Cross the Road – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Why Did the Chicken Cross the Road</h3>
+        <p>Hop the chicken across roads, rivers and runways. The world keeps scrolling, so don&#x27;t stand still for too long.</p>
+        <p class="keys">Arrows hop · A / B select, pause</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">chickencross</code>
+          <a class="link" href="https://t-arg.github.io/ID-39-Why-Did-The-Chicken-Cross-The-Road/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/ChickenCross">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ffd23f">
+      <div class="shots">
+        <img src="screenshots/yumyum-play.png" alt="YUM YUM – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/yumyum-title.png" alt="YUM YUM – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>YUM YUM</h3>
+        <p>A maze chase up an endless isometric maze: eat the dots, run from the ghosts, grab big balls, springs and bombs.</p>
+        <p class="keys">Arrows walk · A pauses · B uses the spring or bomb</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">yumyum</code>
+          <a class="link" href="https://t-arg.github.io/ID-22-YUM-YUM/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/YumYum">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ff6b8b">
+      <div class="shots">
+        <img src="screenshots/blobattack-play.png" alt="Blob Attack – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/blobattack-title.png" alt="Blob Attack – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Blob Attack</h3>
+        <p>Falling pairs of blobs: make groups of four of a kind to pop them before the pit fills up. Art by CastPixel.</p>
+        <p class="keys">← → move · ↓ drops · A / B turn · ↑ pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">blobattack</code>
+          <a class="link" href="https://t-arg.github.io/ID-28-Blob-Attack/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/BlobAttack">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ffa94d">
+      <div class="shots">
+        <img src="screenshots/begemmed-play.png" alt="BEGEMMED – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/begemmed-title.png" alt="BEGEMMED – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>BEGEMMED</h3>
+        <p>Swap gems to line up three or more of a kind, while the steam machine keeps the time.</p>
+        <p class="keys">Arrows move · B picks up a gem, arrows swap it · A pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">begemmed</code>
+          <a class="link" href="https://t-arg.github.io/ID-30-BEGEMMED/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/Begemmed">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#a68bff">
+      <div class="shots">
+        <img src="screenshots/mysticballoon-play.png" alt="Mystic Balloon – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/mysticballoon-title.png" alt="Mystic Balloon – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Mystic Balloon</h3>
+        <p>A platformer: jump, float with your balloon and suck up the enemies to find the key and the exit.</p>
+        <p class="keys">Arrows walk · B jumps (hold: balloon) · A sucks · A + ↓ pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">mysticballoon</code>
+          <a class="link" href="https://t-arg.github.io/ID-34-Mystic-Balloon/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/MysticBalloon">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ffb547">
+      <div class="shots">
+        <img src="screenshots/trollyfish-play.png" alt="Trolly Fish – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/trollyfish-title.png" alt="Trolly Fish – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Trolly Fish</h3>
+        <p>Swim through the sea, dodge the bad fish, jellyfish and eels, catch the starfish and the power-ups.</p>
+        <p class="keys">↑ ↓ swim · B shock burst · A pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">trollyfish</code>
+          <a class="link" href="https://t-arg.github.io/ID-36-Trolly-Fish/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/TrollyFish">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ff7ab6">
+      <div class="shots">
+        <img src="screenshots/viruslqp79-play.png" alt="VIRUS LQP-79 – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/viruslqp79-title.png" alt="VIRUS LQP-79 – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>VIRUS LQP-79</h3>
+        <p>Amy fights her way through a city full of zombies: rescue the survivors and reach the exit.</p>
+        <p class="keys">Arrows walk · A runs and shoots · B stands and shoots · A + B pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">viruslqp79</code>
+          <a class="link" href="https://t-arg.github.io/ID-40-VIRUS-LQP-79/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/VirusLQP79">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#5ef0c8">
+      <div class="shots">
+        <img src="screenshots/sirene-play.png" alt="Sirene – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/sirene-title.png" alt="Sirene – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Sirene</h3>
+        <p>A shooter under the sea: the mermaid fights fish, octopuses, sharks and pirates with her trident and magic.</p>
+        <p class="keys">Arrows swim · B shoots (hold: magic) · A pauses</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">sirene</code>
+          <a class="link" href="https://t-arg.github.io/ID-42-Sirene/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/Sirene">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="game" style="--c:#ffd166">
+      <div class="shots">
+        <img src="screenshots/arduventure-play.png" alt="Arduventure – playing, ASCII view" loading="lazy">
+        <img class="alt" src="screenshots/arduventure-title.png" alt="Arduventure – title screen, ASCII view" loading="lazy">
+      </div>
+      <div class="info">
+        <h3>Arduventure</h3>
+        <p>Trail of the Blade: a real role-playing adventure. Explore the world, talk to people, fight monsters, find the blade.</p>
+        <p class="keys">Arrows walk · B talks / selects · A opens the menu</p>
+        <div class="row">
+          <code class="cmd" title="type this on the router after installing">arduventure</code>
+          <a class="link" href="https://t-arg.github.io/ID-46-Arduventure/">Original game ↗</a>
+          <a class="link" href="https://github.com/T-arg/openWRTgames/tree/main/Arduventure">Source ↗</a>
+        </div>
+      </div>
+    </article>
+    </div>
+  </div>
+</section>
+
+<section class="support" id="support">
+  <div class="wrap">
+    <h2>Enjoying the games?</h2>
+    <p class="lead" style="margin:0 auto">They're free and open source. If they made you smile, you can buy TEAM a.r.g. a coffee.</p>
+    <div class="btns">
+      <a class="btn paypal" href="https://paypal.me/TEAMargJO3RI">PayPal</a>
+      <a class="btn coffee" href="https://buymeacoffee.com/TEAMarg"><span style="font-size:1.2rem">☕</span>Buy me a coffee</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Made by <a href="https://t-arg.github.io/">TEAM a.r.g.</a> · <a href="https://github.com/T-arg/openWRTgames">Source on GitHub</a> · MIT license<br>
+    Not affiliated with Arduboy or the OpenWrt project.
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.shots').forEach(function (s) {
+    s.addEventListener('click', function () { s.parentNode.classList.toggle('flip'); });
+  });
+  document.querySelectorAll('button.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.dataset.copy).textContent;
+      var done = function () { b.textContent = 'copied!'; setTimeout(function () { b.textContent = 'copy'; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+    });
+  });
+</script>
+</body>
+</html>

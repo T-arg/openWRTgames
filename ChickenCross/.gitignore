@@ -1,0 +1,5 @@
+# macOS helper files
+._*
+.DS_Store
+# local Mac build
+chickencross-mac

@@ -1,0 +1,8 @@
+// BEGEMMED - material numbers (see materials.h)
+#ifndef MATERIAL_IDS_H
+#define MATERIAL_IDS_H
+enum {
+  M_NONE, M_SELECTOR, M_GEM1, M_GEM2, M_GEM3, M_GEM4, M_GEM5, M_GEM6, M_GEM7, M_GEM8, M_SPLASH, M_MACHINE, M_GAUGE, M_SMOKE, M_NUMBERS, M_MENU, M_LETTERS, M_TARG,
+  M_COUNT
+};
+#endif

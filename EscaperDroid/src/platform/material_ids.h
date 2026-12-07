@@ -1,0 +1,11 @@
+// Escaper Droid - material numbers (see materials.h)
+#ifndef MATERIAL_IDS_H
+#define MATERIAL_IDS_H
+enum {
+  M_NONE, M_FLOOR, M_BOX, M_SPIKE, M_PYRAMID, M_PIT, M_EXIT,
+  M_EN_BOX, M_EN_FLYER, M_EN_MOVER, M_EN_SHOOTER,
+  M_DROID, M_OBJECT, M_WALL, M_DOOR, M_DOOR_CLOSED, M_BEAM,
+  M_HUD, M_HUD_WHITE, M_HUD_BLACK, M_FONT, M_SELECTOR, M_LOGO, M_LETTERS, M_TARG,
+  M_COUNT
+};
+#endif
